@@ -17,3 +17,7 @@ public/assets/fonts
 photos/older
 public/og
 .playwright-mcp
+
+# Local environments, secrets and OS files
+.venv
+.env
