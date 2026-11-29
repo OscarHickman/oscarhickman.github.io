@@ -15,7 +15,7 @@ I'm in the second year of my PhD. Most of my time goes on GALFORM, Durham's semi
 
 My [first paper](/papers) shows that this clustering can be measured from a small fraction of the merger trees. That makes it cheap enough to use when calibrating the model. Next I'm doing that calibration and comparing the results with DESI.
 
-I also work on simulation-based inference, mostly on how to tell when its results can be trusted. Some of this is field-level inference from maps of CMB lensing and galaxies.
+I also work on simulation-based inference, mostly on how to tell when its results can be trusted.
 
 Before the PhD I studied physics at Imperial, then worked in finance, first as a software developer and then as a quant. Outside research I'm a mediocre triathlete, a Cuban salsa dancer and an occasional sailor.
 
