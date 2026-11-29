@@ -37,6 +37,14 @@ async function copyBibtex(pub: typeof publications[0]) {
   }
 }
 
+// Split the author list so the site owner's name can be set in bold
+function authorParts(authors: string) {
+  return authors.split(/(Oscar J\. Hickman|Oscar Hickman)/).filter(Boolean).map(text => ({
+    text,
+    me: /^Oscar (?:J\. )?Hickman$/.test(text),
+  }))
+}
+
 function toggleBibtex(title: string) {
   expandedBibtex.value = expandedBibtex.value === title ? null : title
 }
@@ -83,80 +91,172 @@ if (publications.length) {
         :title="String(group.year)"
         :first="gIdx === 0"
       >
-        <div class="space-y-6">
-          <div
+        <div class="space-y-8">
+          <article
             v-for="p in group.items"
             :key="p.title"
-            class="publication-item border-b border-[var(--border)] pb-6 last:border-none"
+            class="publication-item"
           >
-            <div class="text-lg font-medium leading-snug">
-              <Link
+            <h3 class="pub-title">
+              <a
                 v-if="p.arxiv || p.doi"
                 :href="p.arxiv ? `https://arxiv.org/abs/${p.arxiv}` : `https://doi.org/${p.doi}`"
-                external
-              >
-                {{ p.title }}
-              </Link>
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ p.title }}</a>
               <span v-else>{{ p.title }}</span>
+            </h3>
 
-              <span v-if="p.firstAuthor" class="ml-2 inline-block">
-                <Tag>First author</Tag>
-              </span>
-            </div>
+            <p class="pub-authors">
+              <template v-for="part, i in authorParts(p.authors)" :key="i">
+                <strong v-if="part.me">{{ part.text }}</strong>
+                <span v-else>{{ part.text }}</span>
+              </template>
+            </p>
 
-            <div class="text-sm text-[var(--fg-muted)] mt-1.5 leading-relaxed">
-              <span>{{ p.authors }}</span>
-            </div>
+            <p v-if="p.summary" class="pub-summary">
+              {{ p.summary }}
+            </p>
 
-            <div class="mt-2.5 flex flex-wrap items-center gap-2">
-              <Meta
-                :venue="venueLabel(p)"
-              />
+            <div class="pub-links">
+              <span v-if="venueLabel(p)" class="pub-venue">{{ venueLabel(p) }}</span>
               <Link
                 v-if="p.arxiv"
                 :href="`https://arxiv.org/abs/${p.arxiv}`"
                 external
               >
-                <Tag>arXiv:{{ p.arxiv }}</Tag>
+                arXiv:{{ p.arxiv }}
+              </Link>
+              <Link
+                v-if="p.arxiv || p.pdf"
+                :href="p.pdf || `https://arxiv.org/pdf/${p.arxiv}`"
+                external
+              >
+                PDF
               </Link>
               <Link
                 v-if="p.doi"
                 :href="`https://doi.org/${p.doi}`"
                 external
               >
-                <Tag>DOI:{{ p.doi }}</Tag>
+                DOI
               </Link>
               <button
                 v-if="p.bibtex"
                 type="button"
-                class="bibtex-button font-mono text-xs px-2 py-0.5 rounded border border-[var(--border-strong)] text-[var(--fg-muted)] hover:text-[var(--fg)] inline-flex items-center gap-1"
-                :title="copiedTitle === p.title ? 'Copied!' : 'Copy BibTeX to clipboard'"
-                @click="copyBibtex(p)"
-              >
-                <div :class="copiedTitle === p.title ? 'i-ri-check-line' : 'i-ri-file-copy-line'" />
-                <span>{{ copiedTitle === p.title ? 'Copied' : 'BibTeX' }}</span>
-              </button>
-              <button
-                v-if="p.bibtex"
-                type="button"
-                class="bibtex-toggle font-mono text-xs px-1.5 py-0.5 rounded op60 hover:op100 text-[var(--fg-muted)]"
-                title="View BibTeX entry"
+                class="pub-button"
+                :aria-expanded="expandedBibtex === p.title"
                 @click="toggleBibtex(p.title)"
               >
-                {{ expandedBibtex === p.title ? 'Hide' : 'View' }}
+                BibTeX
               </button>
             </div>
 
-            <!-- Expandable BibTeX snippet -->
             <div
               v-if="p.bibtex && expandedBibtex === p.title"
-              class="mt-3 p-3 rounded-lg bg-[var(--bg-sunken)] border border-[var(--border)] overflow-x-auto"
+              class="pub-bibtex"
             >
-              <pre class="font-mono text-xs leading-relaxed m-0 text-[var(--fg-muted)]"><code>{{ p.bibtex }}</code></pre>
+              <button
+                type="button"
+                class="pub-button pub-copy"
+                :title="copiedTitle === p.title ? 'Copied' : 'Copy BibTeX to clipboard'"
+                @click="copyBibtex(p)"
+              >
+                {{ copiedTitle === p.title ? 'Copied' : 'Copy' }}
+              </button>
+              <pre><code>{{ p.bibtex }}</code></pre>
             </div>
-          </div>
+          </article>
         </div>
       </Section>
     </div>
   </div>
 </template>
+
+<style scoped>
+.prose .pub-title {
+  margin: 0;
+  font-size: var(--t-lg);
+  line-height: var(--lh-snug);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.pub-title a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.pub-title a:hover {
+  color: var(--accent);
+}
+
+.prose .pub-authors {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-sm);
+  color: var(--fg-muted);
+}
+
+.pub-authors strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.prose .pub-summary {
+  margin: var(--s-3) 0 0;
+}
+
+.pub-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--s-4);
+  row-gap: var(--s-2);
+  margin-top: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  color: var(--fg-muted);
+}
+
+.pub-button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  cursor: pointer;
+}
+
+.pub-button:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.pub-bibtex {
+  position: relative;
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.pub-bibtex pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  line-height: 1.6;
+  color: var(--fg-muted);
+  background: none;
+}
+
+.pub-copy {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+}
+</style>

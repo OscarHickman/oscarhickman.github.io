@@ -51,13 +51,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/photos': RouteRecordInfo<
-      '/photos',
-      '/photos',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/projects': RouteRecordInfo<
       '/projects',
       '/projects',
@@ -106,12 +99,6 @@ declare module 'vue-router/auto-routes' {
     'pages/papers.md': {
       routes:
         | '/papers'
-      views:
-        | never
-    }
-    'pages/photos.md': {
-      routes:
-        | '/photos'
       views:
         | never
     }

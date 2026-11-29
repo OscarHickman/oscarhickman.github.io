@@ -1,38 +1,51 @@
 ---
 title: Oscar Hickman
 display: ''
-description: PhD researcher in cosmology at the Institute for Computational Cosmology, Durham University.
+description: PhD student in cosmology at the Institute for Computational Cosmology, Durham University.
 ---
 
 <div class="home-intro">
   <h1>Oscar Hickman</h1>
   <p class="lead">
-    PhD researcher at the Institute for Computational Cosmology, Durham University.
+    PhD student at the Institute for Computational Cosmology, Durham University.
   </p>
 </div>
 
-I'm a second-year PhD student in Durham. Most of my time goes on GALFORM, Durham's semi-analytic model of galaxy formation: running it on merger trees from N-body simulations and trying to get it to reproduce how real galaxies cluster.
+I'm in the second year of my PhD. Most of my time goes on GALFORM, Durham's semi-analytic model of galaxy formation. I run it on merger trees from N-body simulations and try to get it to reproduce how real galaxies cluster.
 
-My [first paper](/papers) shows that you can measure that clustering from a small fraction of the merger trees, which makes it cheap enough to calibrate the model against. The next step is doing that calibration, and comparing with DESI.
+My [first paper](/papers) shows that this clustering can be measured from a small fraction of the merger trees. That makes it cheap enough to use when calibrating the model. Next I'm doing that calibration and comparing the results with DESI.
 
-I also work on simulation-based inference, mainly on whether the posteriors it gives can be trusted, and on field-level inference from maps of CMB lensing and the galaxy distribution.
+I also work on simulation-based inference, mostly on how to tell when its results can be trusted. Some of this is field-level inference from maps of CMB lensing and galaxies.
 
-Before the PhD I worked as a quantitative developer. Outside research I'm a mediocre triathlete, a Cuban salsa dancer and an occasional sailor.
+Before the PhD I studied physics at Imperial, then worked in finance, first as a software developer and then as a quant. Outside research I'm a mediocre triathlete, a Cuban salsa dancer and an occasional sailor.
 
 <Section title="Contact">
   <p>
-    <a href="mailto:oscar.hickman17@alumni.imperial.ac.uk">oscar.hickman17@alumni.imperial.ac.uk</a>
+    oscar.hickman17 at alumni.imperial.ac.uk
   </p>
   <p class="text-[var(--fg-muted)]">
     OCW114, Ogden Centre for Fundamental Physics (West)<br>
     Department of Physics, Durham University<br>
     South Road, Durham DH1 3LE
   </p>
+  <p class="profiles">
+    <a href="https://orcid.org/0009-0003-1797-686X" target="_blank" rel="noopener noreferrer">ORCID</a>
+    <a href="https://scholar.google.com/citations?user=vhwhDgEAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+    <a href="https://arxiv.org/search/astro-ph?searchtype=author&amp;query=Hickman,+O+J" target="_blank" rel="noopener noreferrer">arXiv</a>
+    <a href="https://ui.adsabs.harvard.edu/search/q=author%3A%22Hickman%2C%20Oscar%22&amp;sort=date%20desc" target="_blank" rel="noopener noreferrer">ADS</a>
+    <a href="https://github.com/OscarHickman" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </p>
 </Section>
 
 <style scoped>
 .home-intro h1 {
   margin-bottom: var(--s-2);
+}
+
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
 }
 
 .home-intro .lead {

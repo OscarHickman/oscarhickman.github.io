@@ -95,7 +95,7 @@ oscarhickman.io/
 │   │   ├── prose.css         # Markdown prose styling
 │   │   └── markdown.css      # Markdown-specific overrides
 │   └── data/                 # Data files (TypeScript)
-│       ├── projects.ts       # Public projects only (currently empty → "Coming soon.")
+│       ├── projects.ts       # Public repos only (SaUCE, galform_execution, galform_analysis)
 │       ├── publications.ts   # Export publications[] array
 │       └── talks.ts          # Export talks[] array
 ├── pages/                    # File-based routing (Vue Router auto)

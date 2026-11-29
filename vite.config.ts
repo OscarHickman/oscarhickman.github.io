@@ -57,6 +57,8 @@ export default defineConfig({
     VueRouter({
       extensions: ['.vue', '.md'],
       routesFolder: 'pages',
+      // Pages marked `draft: true` get no route, so their URL falls through to the 404 page
+      exclude: draftPages(),
       // logs: true,
       extendRoute(route) {
         const path = route.components.get('default')
@@ -179,12 +181,20 @@ export default defineConfig({
               '@type': 'Person',
               'name': 'Oscar Hickman',
               'url': hostBase,
-              'jobTitle': 'Machine Learning Cosmology Researcher',
+              'jobTitle': 'PhD student in cosmology',
               'affiliation': {
                 '@type': 'CollegeOrUniversity',
                 'name': 'Durham University, Institute for Computational Cosmology',
               },
+              'identifier': {
+                '@type': 'PropertyValue',
+                'propertyID': 'ORCID',
+                'value': '0009-0003-1797-686X',
+              },
               'sameAs': [
+                'https://orcid.org/0009-0003-1797-686X',
+                'https://scholar.google.com/citations?user=vhwhDgEAAAAJ',
+                'https://arxiv.org/search/astro-ph?searchtype=author&query=Hickman,+O+J',
                 'https://github.com/OscarHickman',
                 'https://www.linkedin.com/in/oscarhickman',
                 'https://www.strava.com/athletes/36376289',
@@ -258,6 +268,13 @@ export default defineConfig({
     formatting: 'minify',
   },
 })
+
+function draftPages() {
+  return fs.readdirSync('pages')
+    .filter(f => f.endsWith('.md'))
+    .map(f => `pages/${f}`)
+    .filter(f => matter(fs.readFileSync(f, 'utf-8')).data.draft)
+}
 
 function escapeXml(text: string) {
   return text.replace(/[<>&'"]/g, c => `&#${c.charCodeAt(0)};`)

@@ -23,8 +23,28 @@ defineProps<{ projects: ProjectItem[] }>()
   color: var(--fg-muted);
 }
 
+.project-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.project-list li {
+  padding: 0;
+  margin: 0;
+}
+
+.project-list li + li {
+  margin-top: var(--s-6);
+}
+
+.project-list li::before {
+  content: none;
+}
+
 .project-desc {
   display: block;
+  margin-top: var(--s-1);
   color: var(--fg-muted);
   font-size: var(--t-sm);
 }
