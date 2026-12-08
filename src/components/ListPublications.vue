@@ -223,7 +223,7 @@ if (publications.length) {
   color: inherit;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--hairline) solid var(--border);
   padding: 0;
   cursor: pointer;
 }
@@ -239,7 +239,7 @@ if (publications.length) {
   padding: var(--s-3);
   border-radius: var(--r-sm);
   background: var(--bg-sunken);
-  border: 1px solid var(--border);
+  border: var(--hairline) solid var(--border);
   overflow-x: auto;
 }
 

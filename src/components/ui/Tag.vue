@@ -9,7 +9,7 @@
   display: inline-block;
   padding: 0.15rem var(--s-2);
   border-radius: var(--r-sm);
-  border: 1px solid var(--border-strong);
+  border: var(--hairline) solid var(--border-strong);
   color: var(--fg-muted);
   font-size: var(--t-xs);
   font-family: var(--font-mono);

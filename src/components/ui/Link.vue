@@ -40,7 +40,7 @@ const isExternal = computed(() => {
 .link-root {
   color: inherit;
   text-decoration: none;
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--hairline) solid var(--border);
   transition: all var(--dur-fast) var(--ease);
   display: inline-flex;
   align-items: center;

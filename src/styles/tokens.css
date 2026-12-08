@@ -55,6 +55,9 @@
   --r-lg: 0.75rem; /* 12px */
   --r-full: 9999px;
 
+  /* Borders */
+  --hairline: 1px;
+
   /* Motion */
   --dur-fast: 120ms;
   --dur-slow: 400ms;

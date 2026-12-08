@@ -25,7 +25,7 @@ defineProps<{
   flex-direction: column;
   padding: var(--s-5);
   border-radius: var(--r-md);
-  border: 1px solid var(--border);
+  border: var(--hairline) solid var(--border);
   background: var(--bg);
   transition: border-color var(--dur-fast) var(--ease);
   text-decoration: none;

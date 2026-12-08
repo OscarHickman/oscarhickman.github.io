@@ -25,6 +25,6 @@ defineProps<{
   color: var(--fg-muted);
   margin: 0 0 var(--s-5);
   padding-bottom: var(--s-2);
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--hairline) solid var(--border);
 }
 </style>

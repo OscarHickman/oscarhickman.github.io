@@ -1,6 +1,7 @@
 // @ts-check
 /* eslint perfectionist/sort-objects: "error" */
 import antfu from '@antfu/eslint-config'
+import noRawDesignValues from './eslint/no-raw-design-values.js'
 
 export default antfu(
   {
@@ -10,6 +11,11 @@ export default antfu(
       },
     },
     pnpm: true,
+  },
+  {
+    files: ['src/components/**/*.{vue,ts,js}'],
+    plugins: { design: { rules: { 'no-raw-design-values': noRawDesignValues } } },
+    rules: { 'design/no-raw-design-values': 'error' },
   },
 ).removeRules(
   'no-labels',
