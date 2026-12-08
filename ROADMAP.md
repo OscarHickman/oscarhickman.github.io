@@ -4,6 +4,10 @@
 
 **Owner:** Oscar Hickman · **Status:** draft · **Created:** 2026-09-07
 
+## Resume here (2026-12-08)
+
+Live at oscarhickman.github.io, last deploy `cd051ef` (2026-11-29), tree clean. Done: content review (plain text, paper summary, public projects SaUCE / galform_execution / galform_analysis, ORCID / Scholar / arXiv / ADS links, email written as "at", /photos returns 404 via `draft: true`, no CMB-lensing sentence). Open, owner's call: trim the FLAT talk abstract to match the site's tone; Strava privacy zones. Closed 2026-12-08: the paper is on the public ORCID record; stale `public/CNAME` deleted (`8d3141d`, not yet pushed). Only list public repos and public papers.
+
 ---
 
 ## 0. What "Apple-grade" actually means here
