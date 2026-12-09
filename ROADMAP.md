@@ -14,7 +14,6 @@ Owner's call:
 - Trim the FLAT talk abstract (`src/data/talks.ts`) to match the tone of the rest of the site.
 - Strava privacy zones (the link is in the nav bar and the JSON-LD).
 
-- Confirm the prize year: the home page and JSON-LD say the Ella Bryant Prize was awarded in 2026.
 - Once the Physics department lists this year's prize winners, link "Ella Bryant Prize" on the home page to that page.
 
 Engineering:
