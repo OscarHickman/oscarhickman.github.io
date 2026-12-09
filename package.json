@@ -15,6 +15,8 @@
     "photos:captions": "tsx scripts/manage-captions.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun",
     "prepare": "simple-git-hooks"
   },
   "dependencies": {
@@ -36,8 +38,10 @@
     "@antfu/eslint-config": "catalog:dev",
     "@antfu/utils": "catalog:frontend",
     "@iconify/json": "catalog:dev",
+    "@lhci/cli": "catalog:dev",
     "@octokit/core": "catalog:dev",
     "@octokit/rest": "catalog:dev",
+    "@playwright/test": "catalog:dev",
     "@shikijs/markdown-it": "catalog:build",
     "@shikijs/transformers": "catalog:build",
     "@shikijs/twoslash": "catalog:build",

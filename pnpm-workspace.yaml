@@ -28,8 +28,10 @@ catalogs:
   dev:
     '@antfu/eslint-config': ^6.0.0
     '@iconify/json': ^2.2.398
+    '@lhci/cli': ^0.16.1
     '@octokit/core': ^7.0.5
     '@octokit/rest': ^22.0.0
+    '@playwright/test': ^1.65.2
     '@vue/test-utils': ^2.4.10
     ansis: ^4.2.0
     axe-core: ^4.13.0

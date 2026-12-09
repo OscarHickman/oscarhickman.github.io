@@ -21,3 +21,8 @@ public/og
 # Local environments, secrets and OS files
 .venv
 .env
+
+# Browser test and Lighthouse output
+test-results
+playwright-report
+.lighthouseci
