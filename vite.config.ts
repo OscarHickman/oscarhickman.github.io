@@ -114,7 +114,8 @@ export default defineConfig(({ command }) => ({
           slugify,
           permalink: anchor.permalink.linkInsideHeader({
             symbol: '#',
-            renderAttrs: () => ({ 'aria-hidden': 'true' }),
+            // Hidden from screen readers, so also kept out of the tab order
+            renderAttrs: () => ({ 'aria-hidden': 'true', 'tabindex': '-1' }),
           }),
         })
 
