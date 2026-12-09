@@ -1,0 +1,37 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`uI primitive snapshots > card as a plain block 1`] = `"<div data-v-67dbe3dd="" class="card-root">Body</div>"`;
+
+exports[`uI primitive snapshots > card as an external link 1`] = `"<a data-v-67dbe3dd="" href="https://example.com" target="_blank" rel="noopener noreferrer" class="card-root">Body</a>"`;
+
+exports[`uI primitive snapshots > card as an internal link 1`] = `"<a data-v-67dbe3dd="" href="/papers" class="card-root">Body</a>"`;
+
+exports[`uI primitive snapshots > link, external 1`] = `"<a data-v-d41d871c="" href="https://arxiv.org" target="_blank" rel="noopener noreferrer" class="link-root">arXiv<span data-v-d41d871c="" class="external-arrow" aria-hidden="true">↗</span></a>"`;
+
+exports[`uI primitive snapshots > link, internal 1`] = `"<a data-v-d41d871c="" class="router-link-stub link-root" to="/talks">Talks</a>"`;
+
+exports[`uI primitive snapshots > meta with every field 1`] = `"<div data-v-05b2e0a3="" class="meta-root"><span data-v-05b2e0a3="" class="meta-item">2026</span><span data-v-05b2e0a3="" class="meta-item">MNRAS</span><span data-v-05b2e0a3="" class="meta-item">arXiv:2611.13083</span></div>"`;
+
+exports[`uI primitive snapshots > meta with only a slot 1`] = `
+"<div data-v-05b2e0a3="" class="meta-root">
+  <!--v-if-->
+  <!--v-if-->
+  <!--v-if-->Durham
+</div>"
+`;
+
+exports[`uI primitive snapshots > section marked first, without a title 1`] = `
+"<section data-v-48cf65c4="" class="mt-0">
+  <!--v-if-->
+  <p>Text</p>
+</section>"
+`;
+
+exports[`uI primitive snapshots > section with a title 1`] = `
+"<section data-v-48cf65c4="" id="contact" class="mt-14">
+  <h2 data-v-48cf65c4="" class="section-title">Contact</h2>
+  <p>Text</p>
+</section>"
+`;
+
+exports[`uI primitive snapshots > tag 1`] = `"<span data-v-08249949="" class="tag-root">Rust</span>"`;
