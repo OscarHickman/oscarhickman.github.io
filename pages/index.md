@@ -17,6 +17,8 @@ My [first paper](/papers) shows that this clustering can be measured from a smal
 
 I also work on simulation-based inference, mostly on how to tell when its results can be trusted.
 
+In 2026 the Department of Physics at Durham awarded me the Ella Bryant Prize for performance and citizenship.
+
 Before the PhD I studied physics at Imperial, then worked in finance, first as a software developer and then as a quant. Outside research I'm a mediocre triathlete, a Cuban salsa dancer and an occasional sailor.
 
 <Section title="Contact">

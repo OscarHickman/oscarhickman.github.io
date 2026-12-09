@@ -14,6 +14,9 @@ Owner's call:
 - Trim the FLAT talk abstract (`src/data/talks.ts`) to match the tone of the rest of the site.
 - Strava privacy zones (the link is in the nav bar and the JSON-LD).
 
-After the next push:
+- Confirm the prize year: the home page and JSON-LD say the Ella Bryant Prize was awarded in 2026.
+- Once the Physics department lists this year's prize winners, link "Ella Bryant Prize" on the home page to that page.
 
-- Check that the first `quality.yml` run passes. Everything passes locally, but the screenshot baselines in `e2e/__screenshots__/` were made on COSMA, and Ubuntu may render text slightly differently. If only the screenshot tests fail, download the `quality-reports` artifact, check the new images, and commit them as the baselines.
+Engineering:
+
+- The Lighthouse step fails in `quality.yml` on GitHub (first run, 48205962727) but passes locally; the axe and screenshot steps pass on GitHub. Cause not yet known: the log came back empty. Next check: `gh run download 48205962727 -n quality-reports`, then read `.lighthouseci/assertion-results.json`.

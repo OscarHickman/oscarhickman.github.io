@@ -193,6 +193,7 @@ export default defineConfig(({ command }) => ({
                 'propertyID': 'ORCID',
                 'value': '0009-0003-1797-686X',
               },
+              'award': 'Ella Bryant Prize, Department of Physics, Durham University (2026)',
               'sameAs': [
                 'https://orcid.org/0009-0003-1797-686X',
                 'https://scholar.google.com/citations?user=vhwhDgEAAAAJ',
