@@ -34,7 +34,7 @@ const ogSVg = fs.readFileSync('./scripts/og-template.svg', 'utf-8')
 // Generated images are cached on disk, so key them by template to regenerate when it changes
 const ogVersion = createHash('sha256').update(ogSVg).digest('hex').slice(0, 8)
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   // For GitHub Pages: user/org sites (username.github.io) are served at root; no base path needed.
   base: '/',
   resolve: {
@@ -57,8 +57,9 @@ export default defineConfig({
     VueRouter({
       extensions: ['.vue', '.md'],
       routesFolder: 'pages',
-      // Pages marked `draft: true` get no route, so their URL falls through to the 404 page
-      exclude: draftPages(),
+      // Pages marked `draft: true` get no route, so their URL falls through to the 404 page.
+      // The styleguide is a dev-only page.
+      exclude: command === 'build' ? [...draftPages(), 'pages/styleguide.vue'] : draftPages(),
       // logs: true,
       extendRoute(route) {
         const path = route.components.get('default')
@@ -267,7 +268,7 @@ export default defineConfig({
   ssgOptions: {
     formatting: 'minify',
   },
-})
+}))
 
 function draftPages() {
   return fs.readdirSync('pages')
