@@ -38,6 +38,11 @@ export interface CosmicWebField {
    * any growth needs three numbers per particle instead of six.
    */
   invariants: Float32Array
+  /**
+   * Optional per-particle style (size multiplier, tone in [0, 1]), interleaved.
+   * Without it every point has size 1 and takes its tone from its density.
+   */
+  styles?: Float32Array
 }
 
 const DEFAULT_SPECTRAL_INDEX = -2
