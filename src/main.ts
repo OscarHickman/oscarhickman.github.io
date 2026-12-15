@@ -50,6 +50,13 @@ export const createApp = ViteSSG(
         behavior: 'auto',
       })
 
+      // NProgress's default template gives its elements role="bar" and role="spinner",
+      // which are not ARIA roles (axe flags them while the bar is on screen). Same markup,
+      // marked decorative instead
+      NProgress.configure({
+        template: '<div class="bar" aria-hidden="true"><div class="peg"></div></div>'
+          + '<div class="spinner" aria-hidden="true"><div class="spinner-icon"></div></div>',
+      })
       router.beforeEach(() => {
         NProgress.start()
       })
