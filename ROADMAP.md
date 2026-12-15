@@ -15,6 +15,10 @@ Owner's call:
 - Strava privacy zones (the link is in the nav bar and the JSON-LD).
 
 - Once the Physics department lists this year's prize winners, link "Ella Bryant Prize" on the home page to that page.
+- At the end of January 2027, when the Flatiron CCA visit starts, add a second line under the lead on the home page, set like the lead but at normal text size: "Visiting researcher at the Center for Computational Astrophysics, Flatiron Institute, New York" with the dates. Take it down or put it in the past tense once the visit ends.
+- As the 2027 US seminars are booked, add them to `talkCategories` under "External" in `src/data/talks.ts`. That section then leads `/talks`.
+- Add preprints to `src/data/publications.ts` only once they are on arXiv.
+- The 15 January 2027 FLAT talk is listed without a room; add it once it is known.
 
 Engineering:
 

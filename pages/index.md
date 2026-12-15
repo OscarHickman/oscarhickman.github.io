@@ -1,7 +1,7 @@
 ---
 title: Oscar Hickman
 display: ''
-description: PhD student in cosmology at the Institute for Computational Cosmology, Durham University.
+description: PhD student in cosmology at the Institute for Computational Cosmology, Durham University, working on small-scale galaxy clustering, simulation-based inference and strong lensing.
 ---
 
 <div class="home-intro">
@@ -11,11 +11,11 @@ description: PhD student in cosmology at the Institute for Computational Cosmolo
   </p>
 </div>
 
-I'm in the second year of my PhD. Most of my time goes on GALFORM, Durham's semi-analytic model of galaxy formation. I run it on merger trees from N-body simulations and try to get it to reproduce how real galaxies cluster.
+I'm in the second year of my PhD. I work on what galaxy clustering on small scales can tell us about cosmology, with data from DESI, and on when the results of simulation-based inference can be trusted. I also study dark-matter substructure in strong gravitational lenses.
 
-My [first paper](/papers) shows that this clustering can be measured from a small fraction of the merger trees. That makes it cheap enough to use when calibrating the model. Next I'm doing that calibration and comparing the results with DESI.
+The models behind this work are simulations: GALFORM, Durham's semi-analytic model of galaxy formation, run on merger trees from large N-body boxes, and hydrodynamical simulations such as FLAMINGO, COLIBRE and CAMELS.
 
-I also work on simulation-based inference, mostly on how to tell when its results can be trusted.
+My [first paper](/papers) shows that small-scale clustering can be measured from a small fraction of the merger trees. That makes it cheap enough to use when calibrating a model like GALFORM. Next I'm doing that calibration and comparing the results with DESI.
 
 In 2026 the Department of Physics at Durham awarded me the Ella Bryant Prize for performance and citizenship.
 

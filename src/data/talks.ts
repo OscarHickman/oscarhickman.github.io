@@ -34,6 +34,17 @@ export const talkCategories: TalkCategory[] = [
     name: 'Internal',
     talks: [
       {
+        title: 'What Does Small-Scale Galaxy Clustering Actually Tell Us About Galaxy Formation and Cosmology?',
+        presentations: [
+          {
+            date: '2027-01-15',
+            time: '13:00',
+            conference: 'FLAT Talk',
+            location: 'Durham University',
+          },
+        ],
+      },
+      {
         title: 'Galaxy Clustering With Fewer Galaxies',
         presentations: [
           {
@@ -57,19 +68,6 @@ The reduction in computational cost is sufficient to make galaxy clustering a vi
   {
     name: 'Conferences and Fieldwork',
     talks: [
-      {
-        title: 'BUGS2026: Building Galaxies from Scratch II',
-        presentations: [
-          {
-            date: '2026-09-07',
-            endDate: '2026-09-11',
-            conference: 'Building Galaxies',
-            conferenceUrl: 'https://wwwmpa.mpa-garching.mpg.de/conf/bugs2026/',
-            institution: 'University of Heidelberg',
-            location: 'Heidelberg University, Grabengasse 1, 69117 Heidelberg, Germany',
-          },
-        ],
-      },
       {
         title: 'DESI Summer 2026 Collaboration Meeting',
         presentations: [
