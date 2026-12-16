@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isCosmicWebDrawn } from '~/logics'
+
 // Explains the background: what the dots are, where they come from, and how
 // the opening animation is made. Non-modal: the page stays usable behind it.
 
@@ -33,7 +35,7 @@ onClickOutside(panel, () => close(false), { ignore: [button] })
 </script>
 
 <template>
-  <div class="cosmic-info print:hidden">
+  <div v-if="isCosmicWebDrawn" class="cosmic-info print:hidden">
     <Transition name="fade">
       <section
         v-if="open"

@@ -298,6 +298,38 @@ export interface CosmicWebRendererOptions {
   fog?: [number, number]
 }
 
+const SOFTWARE_RENDERERS = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i
+
+/** Whether a WebGL renderer name belongs to a CPU (software) rasteriser. */
+export function isSoftwareRenderer(name: string | null): boolean {
+  return name !== null && SOFTWARE_RENDERERS.test(name)
+}
+
+/** The GPU's name as the browser reports it, or null where the browser hides it. */
+function rendererName(gl: WebGLRenderingContext): string | null {
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const name: unknown = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
+  return typeof name === 'string' ? name : null
+}
+
+/**
+ * A WebGL context drawn by a GPU, or null. With no usable GPU the browser draws on
+ * the CPU, blocking the main thread for ~150 ms a frame, so the page keeps its plain
+ * background instead. failIfMajorPerformanceCaveat catches some of those browsers;
+ * Chrome's SwiftShader is only caught by its name.
+ */
+function gpuContext(canvas: HTMLCanvasElement): WebGLRenderingContext | null {
+  const context = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true })
+  return context && !isSoftwareRenderer(rendererName(context)) ? context : null
+}
+
+/** Whether this browser can draw the background on a GPU (checked on a throwaway canvas). */
+export function canDrawCosmicWeb(): boolean {
+  const context = gpuContext(document.createElement('canvas'))
+  context?.getExtension('WEBGL_lose_context')?.loseContext()
+  return context !== null
+}
+
 export function createCosmicWebRenderer(
   canvas: HTMLCanvasElement,
   web: CosmicWebField,
@@ -308,7 +340,7 @@ export function createCosmicWebRenderer(
   const pointScale = options.pointScale ?? 1
   const densityPower = options.densityPower ?? DENSITY_POWER
   const [fogStart, fogEnd] = options.fog ?? [FOG_START, FOG_END]
-  const context = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true })
+  const context = gpuContext(canvas)
   if (!context)
     return null
   const gl: WebGLRenderingContext = context

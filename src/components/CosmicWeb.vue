@@ -2,10 +2,10 @@
 import type { FlightOptions, FlightPose, Vec3 } from '~/logics/cosmic-flight'
 import type { CosmicWebField, CosmicWebRequest } from '~/logics/cosmic-web'
 import type { CosmicWebRenderer, CosmicWebTheme, Rgb } from '~/logics/cosmic-web-renderer'
-import { isDark } from '~/logics'
+import { isCosmicWebDrawn, isDark } from '~/logics'
 import { flightPose } from '~/logics/cosmic-flight'
 import { buildCosmicWeb } from '~/logics/cosmic-web'
-import { createCosmicWebRenderer } from '~/logics/cosmic-web-renderer'
+import { canDrawCosmicWeb, createCosmicWebRenderer } from '~/logics/cosmic-web-renderer'
 import { createFrameBudget } from '~/logics/frame-budget'
 import { parseCatalogue } from '~/logics/galaxy-catalogue'
 
@@ -31,6 +31,9 @@ const MIN_DENSITY = 3
 // file only: the heaviest galaxies (see scripts/cosmic-web/pack_catalogue.py)
 const CATALOGUE_FILES = ['cosmic-web/galaxies-1.bin', 'cosmic-web/galaxies-2.bin']
 const MOBILE_CATALOGUE_FILES = 1
+// Wait this long after the load event before downloading it, so the text's last paint
+// (after hydration and web fonts) comes first and the download never counts towards it
+const CATALOGUE_DELAY_MS = 1000
 // The catalogue's box (a 210 Mpc/h cube) spans this many view units
 const GALAXY_PERIOD = 0.8
 // Tone-map exposure, set with the density power and fog below
@@ -110,6 +113,7 @@ let scene: Scene = GALAXY_SCENE
 let fetchAbort: AbortController | null = null
 let worker: Worker | null = null
 let idleHandle = 0
+let loadTimer = 0
 let frameId = 0
 let elapsed = 0
 let lastFrame = 0
@@ -205,7 +209,8 @@ function initRenderer() {
   if (!canvas || !web)
     return
   renderer = createCosmicWebRenderer(canvas, web, { period: scene.period, exposure: scene.exposure, pointScale: scene.pointScale, densityPower: scene.densityPower, fog: scene.fog })
-  // Without WebGL the page simply keeps its plain background
+  // Without WebGL (or with only software WebGL) the page simply keeps its plain background
+  isCosmicWebDrawn.value = !!renderer
   if (!renderer)
     return
   scrollTravel = window.scrollY * SCROLL_TRAVEL_PER_PIXEL
@@ -221,6 +226,7 @@ function onContextLost(event: Event) {
   event.preventDefault()
   stop()
   renderer = null
+  isCosmicWebDrawn.value = false
 }
 
 function request(field: typeof DESKTOP_FIELD): CosmicWebRequest {
@@ -307,6 +313,10 @@ async function loadGalaxies() {
   }
 }
 
+function loadAfterPaint() {
+  loadTimer = window.setTimeout(loadGalaxies, CATALOGUE_DELAY_MS)
+}
+
 onMounted(() => {
   const canvas = canvasRef.value
   if (!canvas)
@@ -315,17 +325,21 @@ onMounted(() => {
   canvas.addEventListener('webglcontextrestored', initRenderer)
   window.addEventListener('resize', onResize)
   document.addEventListener('visibilitychange', onVisibilityChange)
-  // The catalogue is the page's biggest download: wait until the page itself
-  // (fonts, images) has loaded so it never delays the first paint of the text
+  // Without a GPU there is nothing to draw, so skip the download and the fallback
+  if (!canDrawCosmicWeb())
+    return
+  // The catalogue is the page's biggest download: wait until the page itself (fonts,
+  // images) has loaded, then a little longer, so it starts after the text's last paint
   if (document.readyState === 'complete')
-    loadGalaxies()
+    loadAfterPaint()
   else
-    window.addEventListener('load', loadGalaxies, { once: true })
+    window.addEventListener('load', loadAfterPaint, { once: true })
 })
 
 onBeforeUnmount(() => {
   isDisposed = true
-  window.removeEventListener('load', loadGalaxies)
+  window.removeEventListener('load', loadAfterPaint)
+  window.clearTimeout(loadTimer)
   fetchAbort?.abort()
   worker?.terminate()
   worker = null
@@ -342,6 +356,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
   renderer?.dispose()
   renderer = null
+  isCosmicWebDrawn.value = false
   web = null
 })
 </script>
