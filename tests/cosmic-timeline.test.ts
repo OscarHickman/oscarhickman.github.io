@@ -45,12 +45,20 @@ describe('loopProgress', () => {
 
   it('runs forward, holds today, runs back, and repeats', () => {
     expect(loopProgress(0, loop)).toBe(0)
-    expect(loopProgress(10, loop)).toBeCloseTo(0.5, 10)
+    expect(loopProgress(10, loop)).toBeCloseTo(0.75, 10)
     expect(loopProgress(20, loop)).toBe(1)
     expect(loopProgress(22.5, loop)).toBe(1)
-    expect(loopProgress(35, loop)).toBeCloseTo(0.5, 10)
+    expect(loopProgress(35, loop)).toBeCloseTo(0.75, 10)
     expect(loopProgress(45, loop)).toBe(0)
     expect(loopProgress(55, loop)).toBeCloseTo(loopProgress(10, loop), 10)
+  })
+
+  it('rests only at today: eases into and out of the hold, turns at the start at full speed', () => {
+    const speed = (t: number) => (loopProgress(t + 1e-4, loop) - loopProgress(t - 1e-4, loop)) / 2e-4
+    expect(speed(19.999)).toBeCloseTo(0, 2)
+    expect(speed(25.001)).toBeCloseTo(0, 2)
+    expect(speed(0.01)).toBeCloseTo(0.1, 2)
+    expect(speed(44.99)).toBeCloseTo(-0.1, 2)
   })
 
   it('never jumps', () => {

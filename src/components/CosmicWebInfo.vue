@@ -71,10 +71,9 @@ onClickOutside(panel, () => close(false), { ignore: [button] })
         </p>
         <p>
           The animation runs through cosmic history on a loop. Over 20 seconds the galaxies move from where they
-          were at redshift <em>z</em> = 20, about 180 million years after the Big Bang and close to where their
-          matter began (its <em>Lagrangian</em> position), to where they are today (<em>z</em> = 0). They stay
-          there for 5 seconds, then run back in time. The <em>z</em> beside the ⓘ button is the redshift at
-          each moment.
+          were at redshift <em>z</em> = 10, about 480 million years after the Big Bang, to where they are today
+          (<em>z</em> = 0). They stay there for 5 seconds, then run back in time and turn around again at
+          <em>z</em> = 10. The <em>z</em> beside the ⓘ button is the redshift at each moment.
         </p>
         <p>
           Each galaxy moves in a straight line through two points the simulation gives: where it is today, and

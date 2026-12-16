@@ -98,24 +98,27 @@ export interface CosmicLoop {
   backwardSeconds: number
 }
 
-/** Eases in and out, so the run starts, stops and turns around without a jolt. */
-function smoothstep(u: number): number {
-  return u * u * (3 - 2 * u)
+/** Full speed at the start, slowing to a stop at the end. */
+function easeOut(u: number): number {
+  return u * (2 - u)
 }
 
 /**
  * How far through cosmic history the loop is at `time` seconds: 0 at the earliest
- * moment, 1 today. It runs forward, holds at today, runs back, then repeats.
+ * moment, 1 today. It runs forward, holds at today, runs back, then repeats. Only
+ * today is a resting point: the run eases into and out of the hold, but turns
+ * around at the earliest moment at full speed, without stopping.
  */
 export function loopProgress(time: number, loop: CosmicLoop): number {
   const { forwardSeconds, holdSeconds, backwardSeconds } = loop
   const cycle = forwardSeconds + holdSeconds + backwardSeconds
   const t = ((time % cycle) + cycle) % cycle
   if (t < forwardSeconds)
-    return smoothstep(t / forwardSeconds)
+    return easeOut(t / forwardSeconds)
   if (t < forwardSeconds + holdSeconds)
     return 1
-  return 1 - smoothstep((t - forwardSeconds - holdSeconds) / backwardSeconds)
+  // Mirror image of the forward run: leaves today slowly, arrives at the start at full speed
+  return easeOut(1 - (t - forwardSeconds - holdSeconds) / backwardSeconds)
 }
 
 // Star-formation history is integrated in ln(1 + z) out to this redshift

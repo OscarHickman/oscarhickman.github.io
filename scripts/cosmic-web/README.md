@@ -45,7 +45,7 @@ divided by h = 0.6777).
 - **Lagrangian positions**: each galaxy's subhalo is followed down its main-progenitor branch to the
   earliest snapshot where it is resolved (median z ≈ 9 for these masses), and the straight
   Zel'dovich path through that point and today's position is extrapolated back to the start
-  (growth factor D = 0). The site's animation moves each galaxy along that line between z = 20 (D = 0.06) and today (D = 1), forwards and back on a loop (`src/logics/cosmic-timeline.ts`).
+  (growth factor D = 0). The site's animation moves each galaxy along that line between z = 10 (D = 0.12) and today (D = 1), forwards and back on a loop (`src/logics/cosmic-timeline.ts`).
 - **Sampling**: GALFORM splits the trees into 1024 subvolumes, each a random set of whole merger trees
   over the full box. The default run has all 1024, so every halo is present. A run with fewer
   subvolumes (`--run`, e.g. the 64-subvolume `lc16.newmg` fiducial run) is a random subsample of the

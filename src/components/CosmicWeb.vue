@@ -60,13 +60,13 @@ interface Scene {
 }
 
 // Galaxies move along straight Zel'dovich paths from where they were at this redshift
-// (D = 0.06, close to their Lagrangian positions at D = 0) to where they are today (D = 1)
-const START_REDSHIFT = 20
+// (D = 0.12, about 480 Myr after the Big Bang) to where they are today (D = 1)
+const START_REDSHIFT = 10
 const GALAXY_SCENE: Scene = { growthStart: growthAtRedshift(START_REDSHIFT), growthEnd: 1, showsRedshift: true, period: GALAXY_PERIOD, exposure: GALAXY_EXPOSURE, pointScale: GALAXY_POINT_SCALE, densityPower: GALAXY_DENSITY_POWER, fog: GALAXY_FOG }
 // Fallback web: start just after the initial conditions, end once filaments
 // have formed but before walls fold into multistream regions
 const GENERATED_SCENE: Scene = { growthStart: 0.15, growthEnd: 0.85, showsRedshift: false, period: 1, exposure: 0.45, pointScale: 1, densityPower: 0.7 }
-// Run forward to today, hold there, run back in time, and repeat
+// Run forward to today, hold there, run back in time, and repeat; only today is a pause
 const COSMIC_LOOP = { forwardSeconds: 20, holdSeconds: 5, backwardSeconds: 20 }
 const FADE_IN_SECONDS = 1.6
 const MAX_FRAME_SECONDS = 0.1
