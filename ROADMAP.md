@@ -1,11 +1,10 @@
 # Roadmap: oscarhickman.github.io
 
-Live at https://oscarhickman.github.io (deployed on push to `main` via `.github/workflows/deploy.yml`; active feature branch `feat/real-galaxy-background`). Completed architecture, cosmic-web catalogue build (`webgal` `12564157`), quality checks, and standing content guards: `achievements.md` and `AGENTS.md`.
+Live at https://oscarhickman.github.io (deployed on push to `main` via `.github/workflows/deploy.yml`). Completed architecture, cosmic-web catalogue build (`webgal` `12564157`), quality checks, and standing content guards: `achievements.md` and `AGENTS.md`.
 
 ## 1. Engineering & deployment
 
-- **Merge `feat/real-galaxy-background` into `main`:** lands the real GALFORM LC16 Planck-Millennium 3D galaxy background (`public/cosmic-web/galaxies-{1,2}.bin` and `CosmicWebInfo.vue`) and the NProgress ARIA fix (`51a7446`); verify `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:e2e` (refreshing visual screenshot baselines if needed), and live GitHub Pages deployment.
-- **Verify GitHub Actions `quality.yml` Lighthouse step:** `pnpm lighthouse` passes locally (`0` assertion failures on `2026-12-15`) and CI `axe`/screenshot steps pass, while run `48205962727` failed in CI with an empty log (re-check CI after `51a7446`; if still failing, `gh run download <run-id> -n quality-reports` and inspect `.lighthouseci/assertion-results.json`).
+- **Owner's check of the galaxy background on real hardware:** every automated check runs without a GPU, where the background is now switched off (see `AGENTS.md`), so its look, frame rate and the 1 s delayed start have only been seen in software rendering with a faked GPU name. Look at https://oscarhickman.github.io on a laptop and a phone; if it is off on a device that has a GPU, its WebGL renderer name (https://webglreport.com) may be matching the software-renderer list in `src/logics/cosmic-web-renderer.ts`.
 
 ## 2. Upcoming paper & public-software release updates
 
