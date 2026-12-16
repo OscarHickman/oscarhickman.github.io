@@ -1,25 +1,19 @@
 # Roadmap: oscarhickman.github.io
 
-## Resume here
+Live at https://oscarhickman.github.io (deployed on push to `main` via `.github/workflows/deploy.yml`). Completed architecture, cosmic-web catalogue build (`webgal` `12564157`), quality checks, and standing content guards: `achievements.md` and `AGENTS.md`.
 
-- Live at https://oscarhickman.github.io. GitHub Actions (`.github/workflows/deploy.yml`) deploys every push to `main`. The last push was `d5107db`; later local commits are not pushed yet (check `git log origin/main..HEAD`).
-- The design system is built: tokens, UI primitives in `src/components/ui/`, the page layouts, motion and accessibility work. `docs/DESIGN.md` is the reference, and `/styleguide` (dev server only) shows every token and primitive.
-- Checks: `pnpm test` (unit tests, primitive markup snapshots, the raw-value lint rule), `pnpm test:e2e` after `pnpm build` (axe on every route in both themes, screenshots of the key routes), `pnpm lighthouse` (budget in `lighthouserc.json`). `.github/workflows/quality.yml` runs all of them on each push, without blocking deploys.
-- Content rules: list only public repos and public papers (see `AGENTS.md`). Write the email as "at", with no mailto. `/photos` stays hidden with `draft: true`. The home page does not mention CMB lensing maps.
+## 1. Engineering & deployment
 
-## Open actions
+- **Owner's check of the galaxy background on real hardware:** every automated check runs without a GPU, where the background is now switched off (see `AGENTS.md`), so its look, frame rate and the 1 s delayed start have only been seen in software rendering with a faked GPU name. Look at https://oscarhickman.github.io on a laptop and a phone; if it is off on a device that has a GPU, its WebGL renderer name (https://webglreport.com) may be matching the software-renderer list in `src/logics/cosmic-web-renderer.ts`.
 
-Owner's call:
+## 2. Upcoming paper & public-software release updates
 
-- Trim the FLAT talk abstract (`src/data/talks.ts`) to match the tone of the rest of the site.
-- Strava privacy zones (the link is in the nav bar and the JSON-LD).
+- **Add preprints to `src/data/publications.ts` once live on arXiv:** add each paper (title, authors, venue status, `arxiv` ID, plain-language summary, BibTeX) strictly after its arXiv posting goes live, following the `arXiv:2611.13083` entry format.
+- **Update `src/data/projects.ts` as companion packages release publicly:** add newly public open-source packages only after their GitHub repositories are public, and keep `SaUCE`, `galform_execution`, and `galform_analysis` descriptions aligned with new releases.
 
-- Once the Physics department lists this year's prize winners, link "Ella Bryant Prize" on the home page to that page.
-- At the end of January 2027, when the Flatiron CCA visit starts, add a second line under the lead on the home page, set like the lead but at normal text size: "Visiting researcher at the Center for Computational Astrophysics, Flatiron Institute, New York" with the dates. Take it down or put it in the past tense once the visit ends.
-- As the 2027 US seminars are booked, add them to `talkCategories` under "External" in `src/data/talks.ts`. That section then leads `/talks`.
-- Add preprints to `src/data/publications.ts` only once they are on arXiv.
-- The 15 January 2027 FLAT talk is listed without a room; add it once it is known.
+## 3. Talks, academic milestones & owner decisions
 
-Engineering:
-
-- The Lighthouse step fails in `quality.yml` on GitHub (first run, 48205962727) but passes locally; the axe and screenshot steps pass on GitHub. Cause not yet known: the log came back empty. Next check: `gh run download 48205962727 -n quality-reports`, then read `.lighthouseci/assertion-results.json`.
+- **15 January 2027 Durham FLAT talk (`src/data/talks.ts`):** add the room once scheduled.
+- **End of January 2027 — Flatiron CCA visit (`pages/index.md` & `src/data/talks.ts`):** when the visit starts, add a second line under the home-page lead (styled like `.lead` at normal text size): _"Visiting researcher at the Center for Computational Astrophysics, Flatiron Institute, New York"_ with dates (switch to past tense or remove after the visit), and add booked 2027 US seminars under `"External"` in `talkCategories` (which then leads `/talks`).
+- **Ella Bryant Prize link (`pages/index.md`):** link `"Ella Bryant Prize"` once the Durham Physics department publishes this year's prize winners page.
+- **Owner's call:** trim the May 2026 FLAT talk abstract (`src/data/talks.ts`) to match site tone; review Strava privacy zones (linked in nav bar and JSON-LD).

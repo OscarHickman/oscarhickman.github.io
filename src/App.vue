@@ -117,6 +117,7 @@ onKeyStroke('Escape', (e) => {
     Skip to main content
   </a>
   <CosmicWeb :hero="route.path === '/'" />
+  <CosmicWebInfo />
   <NavBar />
   <main id="main-content" class="px-5 sm:px-7 pt-6 pb-10 md:pt-10 of-x-hidden" tabindex="-1">
     <RouterView />

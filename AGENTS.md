@@ -79,7 +79,8 @@ oscarhickman.io/
 │   │   ├── ListProjects.vue  # Grid of project cards
 │   │   ├── ListPublications.vue # Academic publications & preprints
 │   │   ├── WrapperPost.vue   # Layout wrapper for markdown posts
-│   │   ├── CosmicWeb.vue     # 3D WebGL fly-through of a Zel'dovich cosmic web (mounted once in App.vue)
+│   │   ├── CosmicWeb.vue     # 3D WebGL fly-through of real GALFORM galaxies (mounted once in App.vue)
+│   │   ├── CosmicWebInfo.vue # ⓘ button + popup explaining the background, with citations
 │   │   ├── YouTubeEmbed.vue  # Embeds YouTube videos
 │   │   ├── TalkDate.vue      # Talk date formatting
 │   │   ├── TextCopy.vue      # Copy-to-clipboard text
@@ -330,7 +331,7 @@ date: YYYY-MM-DD
 
 - **Unplugin Icons**: on-demand icon loading (Iconify sets)
 - **SVG loader**: inline SVG rendering
-- **Cosmic web background**: `CosmicWeb.vue` flies a camera through a 3D Zel'dovich-approximation realisation in a periodic box. The field is generated in a Web Worker (`src/logics/cosmic-web.ts`, `cosmic-web.worker.ts`), the camera path and visible box copies come from `src/logics/cosmic-flight.ts`, and `src/logics/cosmic-web-renderer.ts` draws particles as crisp points into a half-float light buffer and tone-maps it with WebGL (stepping resolution down via `frame-budget.ts` on slow devices). Tests live in `tests/cosmic-web.test.ts` and `tests/cosmic-flight.test.ts`. Full strength on `/`, dimmed elsewhere; a still frame under reduced motion
+- **Cosmic web background**: `CosmicWeb.vue` flies a camera through real z = 0 galaxies from GALFORM LC16 on the Planck-Millennium simulation (every galaxy above 3e9 Msun/h in a 210 Mpc/h cube, repeated), loaded from `public/cosmic-web/*.bin` by `src/logics/galaxy-catalogue.ts` (phones load only the first file). Dot size follows stellar mass, brightness follows local galaxy density, and the opening animation slides each galaxy from its Lagrangian position to today's along a straight Zel'dovich path. The files are built by `scripts/cosmic-web/` (see its README; needs COSMA). `CosmicWebInfo.vue` is the ⓘ popup with the citations. If the files fail to load, it falls back to a 3D Zel'dovich-approximation realisation in a periodic box. That field is generated in a Web Worker (`src/logics/cosmic-web.ts`, `cosmic-web.worker.ts`), the camera path and visible box copies come from `src/logics/cosmic-flight.ts`, and `src/logics/cosmic-web-renderer.ts` draws particles as crisp points into a half-float light buffer and tone-maps it with WebGL (stepping resolution down via `frame-budget.ts` on slow devices). Tests live in `tests/cosmic-web.test.ts` and `tests/cosmic-flight.test.ts`. Full strength on `/`, dimmed elsewhere; a still frame under reduced motion. Browsers without a GPU (software WebGL such as SwiftShader or llvmpipe, caught by `failIfMajorPerformanceCaveat` and by renderer name in `cosmic-web-renderer.ts`) keep the plain background, download nothing and hide the ⓘ button: software drawing blocks the main thread ~150 ms a frame. That includes headless Chrome in CI and Playwright, so the e2e and Lighthouse checks never see the background. The catalogue download starts 1 s after the load event so it never counts towards Lighthouse's LCP.
 - **Physics demo**: Matter.js interactive simulator
 
 ## Deployment & Hosting

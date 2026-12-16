@@ -72,7 +72,9 @@ const POINT_VERTEX = `
 attribute vec3 a_position;
 attribute vec3 a_displacement;
 attribute vec3 a_invariants;
-uniform float u_cells;
+attribute vec2 a_style;
+uniform float u_toView;
+uniform float u_period;
 uniform float u_growth;
 uniform vec3 u_camera;
 uniform vec3 u_offset;
@@ -82,6 +84,9 @@ uniform vec3 u_forward;
 uniform vec2 u_scale;
 uniform float u_pixelScale;
 uniform float u_encode;
+uniform float u_densityPower;
+uniform float u_fogStart;
+uniform float u_fogEnd;
 varying float v_light;
 varying float v_dense;
 varying float v_radius;
@@ -89,11 +94,11 @@ varying float v_size;
 
 void main() {
   // Position relative to the camera in the periodic copy at u_offset
-  vec3 x = (a_position + u_growth * a_displacement) / u_cells;
-  vec3 rel = mod(x - u_camera + 0.5, 1.0) - 0.5 + u_offset;
+  vec3 x = (a_position + u_growth * a_displacement) * u_toView;
+  vec3 rel = mod(x - u_camera + 0.5 * u_period, u_period) - 0.5 * u_period + u_offset;
   vec3 view = vec3(dot(rel, u_right), dot(rel, u_up), dot(rel, u_forward));
   float dist = length(rel);
-  if (view.z <= ${f(NEAR_START)} || dist >= ${f(FOG_END)}) {
+  if (view.z <= ${f(NEAR_START)} || dist >= u_fogEnd) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     gl_PointSize = 0.0;
     return;
@@ -105,14 +110,14 @@ void main() {
   float volume = 1.0 + D * a_invariants.x + D * D * a_invariants.y + D * D * D * a_invariants.z;
   float density = 1.0 / max(abs(volume), 0.03);
 
-  float radius = min(${f(POINT_RADIUS * POINT_REFERENCE_DEPTH)} / view.z, ${f(MAX_POINT_RADIUS)}) * u_pixelScale;
+  float radius = min(${f(POINT_RADIUS * POINT_REFERENCE_DEPTH)} / view.z, ${f(MAX_POINT_RADIUS)}) * u_pixelScale * a_style.x;
   float coverage = min(radius * radius / ${f(MIN_POINT_RADIUS * MIN_POINT_RADIUS)}, 1.0);
   radius = max(radius, ${f(MIN_POINT_RADIUS)});
-  float fog = 1.0 - smoothstep(${f(FOG_START)}, ${f(FOG_END)}, dist);
+  float fog = 1.0 - smoothstep(u_fogStart, u_fogEnd, dist);
   float near = smoothstep(${f(NEAR_START)}, ${f(NEAR_END)}, view.z);
 
-  v_light = u_encode * pow(density, ${f(DENSITY_POWER)}) * fog * near * coverage;
-  v_dense = smoothstep(2.0, 12.0, density);
+  v_light = u_encode * pow(density, u_densityPower) * fog * near * coverage;
+  v_dense = max(smoothstep(2.0, 12.0, density), a_style.y);
   v_radius = radius;
   // One extra pixel each side for the anti-aliased edge
   v_size = 2.0 * radius + 2.0;
@@ -202,16 +207,20 @@ function createProgram(gl: WebGLRenderingContext, vertexSource: string, fragment
   return program
 }
 
-/** Interleave per-particle data: q (3), ψ (3), deformation invariants (3). */
+const FLOATS_PER_POINT = 11
+
+/** Interleave per-particle data: q (3), ψ (3), deformation invariants (3), style (2). */
 function interleave(web: CosmicWebField): Float32Array {
-  const data = new Float32Array(web.count * 9)
+  const data = new Float32Array(web.count * FLOATS_PER_POINT)
   for (let i = 0; i < web.count; i++) {
-    const o = i * 9
+    const o = i * FLOATS_PER_POINT
     for (let c = 0; c < 3; c++) {
       data[o + c] = web.positions[3 * i + c]
       data[o + 3 + c] = web.displacements[3 * i + c]
       data[o + 6 + c] = web.invariants[3 * i + c]
     }
+    data[o + 9] = web.styles ? web.styles[2 * i] : 1
+    data[o + 10] = web.styles ? web.styles[2 * i + 1] : 0
   }
   return data
 }
@@ -270,11 +279,68 @@ function uniformsOf(gl: WebGLRenderingContext, program: WebGLProgram, names: rea
   return Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]))
 }
 
-const POINT_UNIFORMS = ['u_cells', 'u_growth', 'u_camera', 'u_offset', 'u_right', 'u_up', 'u_forward', 'u_scale', 'u_pixelScale', 'u_encode'] as const
+const POINT_UNIFORMS = ['u_toView', 'u_period', 'u_growth', 'u_camera', 'u_offset', 'u_right', 'u_up', 'u_forward', 'u_scale', 'u_pixelScale', 'u_encode', 'u_densityPower', 'u_fogStart', 'u_fogEnd'] as const
 const COMPOSITE_UNIFORMS = ['u_light', 'u_decode', 'u_exposure', 'u_strength', 'u_colorThin', 'u_colorDense'] as const
 
-export function createCosmicWebRenderer(canvas: HTMLCanvasElement, web: CosmicWebField): CosmicWebRenderer | null {
-  const context = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true })
+export interface CosmicWebRendererOptions {
+  /**
+   * Side of the periodic box in view units (distances, fog and point sizes
+   * are set in view units). Above 1 zooms in. Default 1.
+   */
+  period?: number
+  /** Tone-mapping exposure; higher makes sparse points brighter. */
+  exposure?: number
+  /** Multiplies every point's radius. Default 1. */
+  pointScale?: number
+  /** Brightness grows as density to this power (default 0.7) */
+  densityPower?: number
+  /** Distance (view units) over which points fade out (default 0.5 to 1.5) */
+  fog?: [number, number]
+}
+
+const SOFTWARE_RENDERERS = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i
+
+/** Whether a WebGL renderer name belongs to a CPU (software) rasteriser. */
+export function isSoftwareRenderer(name: string | null): boolean {
+  return name !== null && SOFTWARE_RENDERERS.test(name)
+}
+
+/** The GPU's name as the browser reports it, or null where the browser hides it. */
+function rendererName(gl: WebGLRenderingContext): string | null {
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const name: unknown = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
+  return typeof name === 'string' ? name : null
+}
+
+/**
+ * A WebGL context drawn by a GPU, or null. With no usable GPU the browser draws on
+ * the CPU, blocking the main thread for ~150 ms a frame, so the page keeps its plain
+ * background instead. failIfMajorPerformanceCaveat catches some of those browsers;
+ * Chrome's SwiftShader is only caught by its name.
+ */
+function gpuContext(canvas: HTMLCanvasElement): WebGLRenderingContext | null {
+  const context = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true })
+  return context && !isSoftwareRenderer(rendererName(context)) ? context : null
+}
+
+/** Whether this browser can draw the background on a GPU (checked on a throwaway canvas). */
+export function canDrawCosmicWeb(): boolean {
+  const context = gpuContext(document.createElement('canvas'))
+  context?.getExtension('WEBGL_lose_context')?.loseContext()
+  return context !== null
+}
+
+export function createCosmicWebRenderer(
+  canvas: HTMLCanvasElement,
+  web: CosmicWebField,
+  options: CosmicWebRendererOptions = {},
+): CosmicWebRenderer | null {
+  const period = options.period ?? 1
+  const exposure = options.exposure ?? EXPOSURE
+  const pointScale = options.pointScale ?? 1
+  const densityPower = options.densityPower ?? DENSITY_POWER
+  const [fogStart, fogEnd] = options.fog ?? [FOG_START, FOG_END]
+  const context = gpuContext(canvas)
   if (!context)
     return null
   const gl: WebGLRenderingContext = context
@@ -299,7 +365,8 @@ export function createCosmicWebRenderer(canvas: HTMLCanvasElement, web: CosmicWe
 
   const pointUniforms = uniformsOf(gl, points, POINT_UNIFORMS)
   const compositeUniforms = uniformsOf(gl, composite, COMPOSITE_UNIFORMS)
-  const pointAttributes = (['a_position', 'a_displacement', 'a_invariants'] as const).map(name => gl.getAttribLocation(points, name))
+  const pointAttributes = (['a_position', 'a_displacement', 'a_invariants', 'a_style'] as const).map(name => gl.getAttribLocation(points, name))
+  const attributeSizes = [3, 3, 3, 2]
   const cornerAttribute = gl.getAttribLocation(composite, 'a_corner')
 
   let light: LightBuffer | null = null
@@ -314,9 +381,11 @@ export function createCosmicWebRenderer(canvas: HTMLCanvasElement, web: CosmicWe
     gl.useProgram(points)
     gl.bindBuffer(gl.ARRAY_BUFFER, particles)
     const bytes = Float32Array.BYTES_PER_ELEMENT
+    let offset = 0
     pointAttributes.forEach((location, i) => {
       gl.enableVertexAttribArray(location)
-      gl.vertexAttribPointer(location, 3, gl.FLOAT, false, 9 * bytes, 3 * i * bytes)
+      gl.vertexAttribPointer(location, attributeSizes[i], gl.FLOAT, false, FLOATS_PER_POINT * bytes, offset * bytes)
+      offset += attributeSizes[i]
     })
   }
 
@@ -337,18 +406,22 @@ export function createCosmicWebRenderer(canvas: HTMLCanvasElement, web: CosmicWe
     bindPoints()
 
     const { pose } = frame
-    const camera = pose.position.map(c => c - Math.floor(c)) as Vec3
-    gl.uniform1f(pointUniforms.u_cells, web.size)
+    const camera = pose.position.map(c => c - Math.floor(c / period) * period) as Vec3
+    gl.uniform1f(pointUniforms.u_toView, period / web.size)
+    gl.uniform1f(pointUniforms.u_period, period)
     gl.uniform1f(pointUniforms.u_growth, frame.growth)
     gl.uniform3fv(pointUniforms.u_camera, camera)
     gl.uniform3fv(pointUniforms.u_right, pose.right)
     gl.uniform3fv(pointUniforms.u_up, pose.up)
     gl.uniform3fv(pointUniforms.u_forward, pose.forward)
     gl.uniform2fv(pointUniforms.u_scale, scale)
-    gl.uniform1f(pointUniforms.u_pixelScale, focalPixels / REFERENCE_FOCAL_PIXELS)
+    gl.uniform1f(pointUniforms.u_pixelScale, (pointScale * focalPixels) / REFERENCE_FOCAL_PIXELS)
     gl.uniform1f(pointUniforms.u_encode, light.format.encode)
-    for (const offset of visibleCopies(pose, scale, FOG_END)) {
-      gl.uniform3fv(pointUniforms.u_offset, offset)
+    gl.uniform1f(pointUniforms.u_densityPower, densityPower)
+    gl.uniform1f(pointUniforms.u_fogStart, fogStart)
+    gl.uniform1f(pointUniforms.u_fogEnd, fogEnd)
+    for (const offset of visibleCopies(pose, scale, fogEnd / period)) {
+      gl.uniform3fv(pointUniforms.u_offset, offset.map(c => c * period))
       gl.drawArrays(gl.POINTS, 0, web.count)
     }
     unbindPoints()
@@ -368,7 +441,7 @@ export function createCosmicWebRenderer(canvas: HTMLCanvasElement, web: CosmicWe
     gl.bindTexture(gl.TEXTURE_2D, light.texture)
     gl.uniform1i(compositeUniforms.u_light, 0)
     gl.uniform1f(compositeUniforms.u_decode, 1 / light.format.encode)
-    gl.uniform1f(compositeUniforms.u_exposure, EXPOSURE)
+    gl.uniform1f(compositeUniforms.u_exposure, exposure)
     gl.uniform1f(compositeUniforms.u_strength, theme.strength * frame.fade)
     gl.uniform3fv(compositeUniforms.u_colorThin, theme.thin)
     gl.uniform3fv(compositeUniforms.u_colorDense, theme.dense)

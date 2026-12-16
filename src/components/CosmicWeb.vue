@@ -2,11 +2,12 @@
 import type { FlightOptions, FlightPose, Vec3 } from '~/logics/cosmic-flight'
 import type { CosmicWebField, CosmicWebRequest } from '~/logics/cosmic-web'
 import type { CosmicWebRenderer, CosmicWebTheme, Rgb } from '~/logics/cosmic-web-renderer'
-import { isDark } from '~/logics'
+import { isCosmicWebDrawn, isDark } from '~/logics'
 import { flightPose } from '~/logics/cosmic-flight'
 import { buildCosmicWeb } from '~/logics/cosmic-web'
-import { createCosmicWebRenderer } from '~/logics/cosmic-web-renderer'
+import { canDrawCosmicWeb, createCosmicWebRenderer } from '~/logics/cosmic-web-renderer'
 import { createFrameBudget } from '~/logics/frame-budget'
+import { parseCatalogue } from '~/logics/galaxy-catalogue'
 
 defineProps<{
   /** Full strength on the home page, quieter behind everything else. */
@@ -26,10 +27,41 @@ const SMOOTHING = 0.02
 // quarters of them, carrying about 0.5% of the light, so they are dropped
 const MIN_DENSITY = 3
 
-// Linear growth factor: start just after the initial conditions, end once
-// filaments have formed but before walls fold into multistream regions
-const GROWTH_START = 0.15
-const GROWTH_END = 0.85
+// Real galaxies (GALFORM LC16 on P-Millennium, z = 0). Phones load the first
+// file only: the heaviest galaxies (see scripts/cosmic-web/pack_catalogue.py)
+const CATALOGUE_FILES = ['cosmic-web/galaxies-1.bin', 'cosmic-web/galaxies-2.bin']
+const MOBILE_CATALOGUE_FILES = 1
+// Wait this long after the load event before downloading it, so the text's last paint
+// (after hydration and web fonts) comes first and the download never counts towards it
+const CATALOGUE_DELAY_MS = 1000
+// The catalogue's box (a 210 Mpc/h cube) spans this many view units
+const GALAXY_PERIOD = 0.8
+// Tone-map exposure, set with the density power and fog below
+const GALAXY_EXPOSURE = 0.45
+// Dot size relative to the generated web's points
+const GALAXY_POINT_SCALE = 0.9
+// Brightness grows as local density to this power, so groups and filaments outshine isolated galaxies
+const GALAXY_DENSITY_POWER = 1.3
+// Galaxies fade out over this distance (view units, so about 50-170 Mpc/h). A deep view stacks
+// so many galaxies that the web washes out into noise; a shallow one keeps structures apart
+const GALAXY_FOG: [number, number] = [0.2, 0.65]
+
+interface Scene {
+  growthStart: number
+  growthEnd: number
+  period: number
+  exposure: number
+  pointScale: number
+  densityPower: number
+  fog?: [number, number]
+}
+
+// Galaxies grow from their Lagrangian positions (D = 0) to where they are
+// today (D = 1) along straight Zel'dovich paths
+const GALAXY_SCENE: Scene = { growthStart: 0, growthEnd: 1, period: GALAXY_PERIOD, exposure: GALAXY_EXPOSURE, pointScale: GALAXY_POINT_SCALE, densityPower: GALAXY_DENSITY_POWER, fog: GALAXY_FOG }
+// Fallback web: start just after the initial conditions, end once filaments
+// have formed but before walls fold into multistream regions
+const GENERATED_SCENE: Scene = { growthStart: 0.15, growthEnd: 0.85, period: 1, exposure: 0.45, pointScale: 1, densityPower: 0.7 }
 const FORMATION_SECONDS = 5
 const FADE_IN_SECONDS = 1.6
 const MAX_FRAME_SECONDS = 0.1
@@ -77,8 +109,11 @@ const isStill = computed(() => reducedMotion.value === 'reduce')
 
 let renderer: CosmicWebRenderer | null = null
 let web: CosmicWebField | null = null
+let scene: Scene = GALAXY_SCENE
+let fetchAbort: AbortController | null = null
 let worker: Worker | null = null
 let idleHandle = 0
+let loadTimer = 0
 let frameId = 0
 let elapsed = 0
 let lastFrame = 0
@@ -103,12 +138,12 @@ function render() {
   if (!renderer)
     return
   if (isStill.value) {
-    renderer.draw({ growth: GROWTH_END, pose: flightPose(0, FLIGHT), fade: 1 })
+    renderer.draw({ growth: scene.growthEnd, pose: flightPose(0, FLIGHT), fade: 1 })
     return
   }
   const formation = easeOutCubic(Math.min(elapsed / FORMATION_SECONDS, 1))
   renderer.draw({
-    growth: GROWTH_START + (GROWTH_END - GROWTH_START) * formation,
+    growth: scene.growthStart + (scene.growthEnd - scene.growthStart) * formation,
     pose: currentPose(),
     fade: Math.min(elapsed / FADE_IN_SECONDS, 1),
   })
@@ -173,8 +208,9 @@ function initRenderer() {
   const canvas = canvasRef.value
   if (!canvas || !web)
     return
-  renderer = createCosmicWebRenderer(canvas, web)
-  // Without WebGL the page simply keeps its plain background
+  renderer = createCosmicWebRenderer(canvas, web, { period: scene.period, exposure: scene.exposure, pointScale: scene.pointScale, densityPower: scene.densityPower, fog: scene.fog })
+  // Without WebGL (or with only software WebGL) the page simply keeps its plain background
+  isCosmicWebDrawn.value = !!renderer
   if (!renderer)
     return
   scrollTravel = window.scrollY * SCROLL_TRAVEL_PER_PIXEL
@@ -190,20 +226,22 @@ function onContextLost(event: Event) {
   event.preventDefault()
   stop()
   renderer = null
+  isCosmicWebDrawn.value = false
 }
 
 function request(field: typeof DESKTOP_FIELD): CosmicWebRequest {
   return {
     field: { ...field, seed: SEED, spectralIndex: SPECTRAL_INDEX, smoothing: SMOOTHING },
-    growth: GROWTH_END,
+    growth: GENERATED_SCENE.growthEnd,
     minDensity: MIN_DENSITY,
   }
 }
 
-function onField(field: CosmicWebField) {
+function onField(field: CosmicWebField, fieldScene: Scene) {
   if (isDisposed)
     return
   web = field
+  scene = fieldScene
   initRenderer()
 }
 
@@ -215,7 +253,7 @@ function generateWhenIdle() {
   const options = request(MOBILE_FIELD)
   const run = () => {
     idleHandle = 0
-    onField(buildCosmicWeb(options))
+    onField(buildCosmicWeb(options), GENERATED_SCENE)
   }
   idleHandle = 'requestIdleCallback' in window
     ? window.requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS })
@@ -238,7 +276,7 @@ function generate() {
   worker.onmessage = (event: MessageEvent<CosmicWebField>) => {
     worker?.terminate()
     worker = null
-    onField(event.data)
+    onField(event.data, GENERATED_SCENE)
   }
   worker.onerror = (event) => {
     console.warn('Cosmic web worker failed, generating on the main thread:', event.message)
@@ -249,6 +287,36 @@ function generate() {
   worker.postMessage(request(window.innerWidth < MOBILE_BREAKPOINT ? MOBILE_FIELD : DESKTOP_FIELD))
 }
 
+/** Load the galaxy catalogue; if that fails, grow a Zel'dovich web instead. */
+async function loadGalaxies() {
+  const files = window.innerWidth < MOBILE_BREAKPOINT
+    ? CATALOGUE_FILES.slice(0, MOBILE_CATALOGUE_FILES)
+    : CATALOGUE_FILES
+  fetchAbort = new AbortController()
+  try {
+    const buffers = await Promise.all(files.map(async (file) => {
+      const response = await fetch(`${import.meta.env.BASE_URL}${file}`, { signal: fetchAbort?.signal, priority: 'low' })
+      if (!response.ok)
+        throw new Error(`${file}: HTTP ${response.status}`)
+      return response.arrayBuffer()
+    }))
+    onField(parseCatalogue(buffers), GALAXY_SCENE)
+  }
+  catch (error) {
+    if (isDisposed)
+      return
+    console.warn('Galaxy catalogue unavailable, generating a cosmic web instead:', error)
+    generate()
+  }
+  finally {
+    fetchAbort = null
+  }
+}
+
+function loadAfterPaint() {
+  loadTimer = window.setTimeout(loadGalaxies, CATALOGUE_DELAY_MS)
+}
+
 onMounted(() => {
   const canvas = canvasRef.value
   if (!canvas)
@@ -257,11 +325,22 @@ onMounted(() => {
   canvas.addEventListener('webglcontextrestored', initRenderer)
   window.addEventListener('resize', onResize)
   document.addEventListener('visibilitychange', onVisibilityChange)
-  generate()
+  // Without a GPU there is nothing to draw, so skip the download and the fallback
+  if (!canDrawCosmicWeb())
+    return
+  // The catalogue is the page's biggest download: wait until the page itself (fonts,
+  // images) has loaded, then a little longer, so it starts after the text's last paint
+  if (document.readyState === 'complete')
+    loadAfterPaint()
+  else
+    window.addEventListener('load', loadAfterPaint, { once: true })
 })
 
 onBeforeUnmount(() => {
   isDisposed = true
+  window.removeEventListener('load', loadAfterPaint)
+  window.clearTimeout(loadTimer)
+  fetchAbort?.abort()
   worker?.terminate()
   worker = null
   if (idleHandle) {
@@ -277,6 +356,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
   renderer?.dispose()
   renderer = null
+  isCosmicWebDrawn.value = false
   web = null
 })
 </script>

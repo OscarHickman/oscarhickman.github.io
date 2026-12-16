@@ -57,6 +57,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: quality-reports
+          # .lighthouseci is a dot-folder, which upload-artifact skips unless told otherwise
+          include-hidden-files: true
           path: |
             playwright-report
             test-results

@@ -26,3 +26,6 @@ public/og
 test-results
 playwright-report
 .lighthouseci
+
+# Python bytecode (scripts/cosmic-web)
+__pycache__/

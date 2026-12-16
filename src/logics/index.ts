@@ -1,6 +1,8 @@
 import dayjs from 'dayjs'
 
 export const isDark = useDark({ initialValue: 'dark' })
+/** Whether the cosmic-web background is being drawn; its info button shows only then. */
+export const isCosmicWebDrawn = ref(false)
 export const galleryView = useLocalStorage<'cover' | 'contain'>('oscarhickman-gallery-view', 'cover')
 
 /**
