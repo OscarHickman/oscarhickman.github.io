@@ -16,7 +16,7 @@ Completed site architecture, cosmic-web background build, quality/accessibility 
 ## 3. Research, Public Software & Academic Profile Content (`main` up to `9c9996f`)
 
 - **Research-led home page (`pages/index.md`, `9c9996f`, `5bd0c43`, `02ba882`):** leads with small-scale galaxy clustering cosmology (DESI), simulation-based inference trustworthiness, and strong-lensing dark-matter substructure backed by GALFORM and FLAMINGO/COLIBRE/CAMELS; records the 2026 Durham Physics Ella Bryant Prize in prose and JSON-LD; links ORCID, Google Scholar, arXiv, ADS, and GitHub.
-- **Publications, public software, and talks (`src/data/`):** lists `Less is More: Unbiased Galaxy Clustering from Fewer Merger Trees` (`arXiv:2611.13083`, submitted to MNRAS) with plain-language summary and BibTeX in `publications.ts`; lists public repositories (`SaUCE` / `pysauce`, `galform_execution`, `galform_analysis`) in `projects.ts`; lists the 15 January 2027 and May 2026 Durham FLAT talks plus 2026 conferences/observing in `talks.ts`.
+- **Publications, public software, and talks (`src/data/`):** lists `Less is More: Unbiased Galaxy Clustering from Fewer Merger Trees` (`arXiv:2611.13083`, submitted to MNRAS) with plain-language summary and BibTeX in `publications.ts`; lists public repositories (`SaUCE` / `pysauce`, `galform_execution`, `galform_analysis`, and `diffcmb` from 2026-12-16) in `projects.ts`; lists the 15 January 2027 (room OCW017) and May 2026 Durham FLAT talks plus 2026 conferences/observing in `talks.ts`. The May 2026 abstract's plain-style rewrite (`46a0170`) was approved by the owner on 2026-12-16; Strava privacy zones were reviewed by the owner the same day.
 
 ## 4. Standing Content & Governance Guards (`AGENTS.md`)
 

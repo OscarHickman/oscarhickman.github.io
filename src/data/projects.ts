@@ -21,4 +21,9 @@ export const projects: ProjectItem[] = [
     link: 'https://github.com/OscarHickman/galform_analysis',
     desc: 'Reads GALFORM galaxy catalogues and measures mass and luminosity functions, halo occupation and clustering.',
   },
+  {
+    name: 'diffcmb',
+    link: 'https://github.com/OscarHickman/diffcmb',
+    desc: 'Bayesian analysis of the cosmic microwave background on the full sky. It samples the map, its power spectrum, the gravitational lensing field and the lensing power spectrum together, using gradients through the lensing step. Written in Python.',
+  },
 ]

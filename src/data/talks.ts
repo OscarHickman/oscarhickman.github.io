@@ -41,6 +41,7 @@ export const talkCategories: TalkCategory[] = [
             time: '13:00',
             conference: 'FLAT Talk',
             location: 'Durham University',
+            room: 'OCW017',
           },
         ],
       },
