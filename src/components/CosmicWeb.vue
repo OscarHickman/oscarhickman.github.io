@@ -2,8 +2,9 @@
 import type { FlightOptions, FlightPose, Vec3 } from '~/logics/cosmic-flight'
 import type { CosmicWebField, CosmicWebRequest } from '~/logics/cosmic-web'
 import type { CosmicWebRenderer, CosmicWebTheme, Rgb } from '~/logics/cosmic-web-renderer'
-import { isCosmicWebDrawn, isDark } from '~/logics'
+import { cosmicWebRedshift, isCosmicWebDrawn, isDark } from '~/logics'
 import { flightPose } from '~/logics/cosmic-flight'
+import { formatRedshift, growthAtRedshift, loopProgress, redshiftAtGrowth, stellarMassFraction } from '~/logics/cosmic-timeline'
 import { buildCosmicWeb } from '~/logics/cosmic-web'
 import { canDrawCosmicWeb, createCosmicWebRenderer } from '~/logics/cosmic-web-renderer'
 import { createFrameBudget } from '~/logics/frame-budget'
@@ -49,6 +50,8 @@ const GALAXY_FOG: [number, number] = [0.2, 0.65]
 interface Scene {
   growthStart: number
   growthEnd: number
+  /** Growth is the real growth factor, so the label can show its redshift. */
+  showsRedshift: boolean
   period: number
   exposure: number
   pointScale: number
@@ -56,13 +59,15 @@ interface Scene {
   fog?: [number, number]
 }
 
-// Galaxies grow from their Lagrangian positions (D = 0) to where they are
-// today (D = 1) along straight Zel'dovich paths
-const GALAXY_SCENE: Scene = { growthStart: 0, growthEnd: 1, period: GALAXY_PERIOD, exposure: GALAXY_EXPOSURE, pointScale: GALAXY_POINT_SCALE, densityPower: GALAXY_DENSITY_POWER, fog: GALAXY_FOG }
+// Galaxies move along straight Zel'dovich paths from where they were at this redshift
+// (D = 0.06, close to their Lagrangian positions at D = 0) to where they are today (D = 1)
+const START_REDSHIFT = 20
+const GALAXY_SCENE: Scene = { growthStart: growthAtRedshift(START_REDSHIFT), growthEnd: 1, showsRedshift: true, period: GALAXY_PERIOD, exposure: GALAXY_EXPOSURE, pointScale: GALAXY_POINT_SCALE, densityPower: GALAXY_DENSITY_POWER, fog: GALAXY_FOG }
 // Fallback web: start just after the initial conditions, end once filaments
 // have formed but before walls fold into multistream regions
-const GENERATED_SCENE: Scene = { growthStart: 0.15, growthEnd: 0.85, period: 1, exposure: 0.45, pointScale: 1, densityPower: 0.7 }
-const FORMATION_SECONDS = 5
+const GENERATED_SCENE: Scene = { growthStart: 0.15, growthEnd: 0.85, showsRedshift: false, period: 1, exposure: 0.45, pointScale: 1, densityPower: 0.7 }
+// Run forward to today, hold there, run back in time, and repeat
+const COSMIC_LOOP = { forwardSeconds: 20, holdSeconds: 5, backwardSeconds: 20 }
 const FADE_IN_SECONDS = 1.6
 const MAX_FRAME_SECONDS = 0.1
 const IDLE_TIMEOUT_MS = 500
@@ -99,10 +104,6 @@ function currentTheme(): CosmicWebTheme {
   }
 }
 
-function easeOutCubic(t: number): number {
-  return 1 - (1 - t) ** 3
-}
-
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvas')
 const reducedMotion = usePreferredReducedMotion()
 const isStill = computed(() => reducedMotion.value === 'reduce')
@@ -134,18 +135,34 @@ function currentPose(): FlightPose {
   }
 }
 
+/**
+ * Dot size at this growth, and the redshift label (which only re-renders when its text
+ * changes). A dot's radius goes as the cube root of stellar mass, so it scales with the
+ * cube root of the fraction of today's stars formed by then.
+ */
+function epoch(growth: number): number {
+  if (!scene.showsRedshift) {
+    cosmicWebRedshift.value = null
+    return 1
+  }
+  const z = redshiftAtGrowth(growth)
+  cosmicWebRedshift.value = formatRedshift(z)
+  return Math.cbrt(stellarMassFraction(z))
+}
+
 function render() {
   if (!renderer)
     return
   if (isStill.value) {
-    renderer.draw({ growth: scene.growthEnd, pose: flightPose(0, FLIGHT), fade: 1 })
+    renderer.draw({ growth: scene.growthEnd, pose: flightPose(0, FLIGHT), fade: 1, sizeScale: epoch(scene.growthEnd) })
     return
   }
-  const formation = easeOutCubic(Math.min(elapsed / FORMATION_SECONDS, 1))
+  const growth = scene.growthStart + (scene.growthEnd - scene.growthStart) * loopProgress(elapsed, COSMIC_LOOP)
   renderer.draw({
-    growth: scene.growthStart + (scene.growthEnd - scene.growthStart) * formation,
+    growth,
     pose: currentPose(),
     fade: Math.min(elapsed / FADE_IN_SECONDS, 1),
+    sizeScale: epoch(growth),
   })
 }
 
@@ -227,6 +244,7 @@ function onContextLost(event: Event) {
   stop()
   renderer = null
   isCosmicWebDrawn.value = false
+  cosmicWebRedshift.value = null
 }
 
 function request(field: typeof DESKTOP_FIELD): CosmicWebRequest {
@@ -357,6 +375,7 @@ onBeforeUnmount(() => {
   renderer?.dispose()
   renderer = null
   isCosmicWebDrawn.value = false
+  cosmicWebRedshift.value = null
   web = null
 })
 </script>

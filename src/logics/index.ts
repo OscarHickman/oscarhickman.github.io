@@ -3,6 +3,8 @@ import dayjs from 'dayjs'
 export const isDark = useDark({ initialValue: 'dark' })
 /** Whether the cosmic-web background is being drawn; its info button shows only then. */
 export const isCosmicWebDrawn = ref(false)
+/** Redshift the galaxy background is showing, formatted for its label; null when there is none. */
+export const cosmicWebRedshift = ref<string | null>(null)
 export const galleryView = useLocalStorage<'cover' | 'contain'>('oscarhickman-gallery-view', 'cover')
 
 /**

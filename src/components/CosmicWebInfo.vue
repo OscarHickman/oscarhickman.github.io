@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { isCosmicWebDrawn } from '~/logics'
+import { cosmicWebRedshift, isCosmicWebDrawn } from '~/logics'
 
 // Explains the background: what the dots are, where they come from, and how
-// the opening animation is made. Non-modal: the page stays usable behind it.
+// the animation is made. Non-modal: the page stays usable behind it. Beside
+// the button, the redshift the animation is showing.
 
 // Must match public/cosmic-web/*.bin (see scripts/cosmic-web/pack_catalogue.py)
 const DESKTOP_COUNT = '148,529'
@@ -69,27 +70,45 @@ onClickOutside(panel, () => close(false), { ignore: [button] })
           phones show the heaviest {{ MOBILE_COUNT }}.
         </p>
         <p>
-          At the start, each galaxy sits where its matter began, before gravity pulled it together (its
-          <em>Lagrangian</em> position), then slides in a straight line to where it is today. The starting point
-          comes from following the galaxy's halo back through the simulation's merger trees to its earliest
-          resolved ancestor, typically about 500 million years after the Big Bang, and running that path back
-          to the initial conditions with the Zel'dovich approximation, under which matter moves in straight lines
-          early on.
+          The animation runs through cosmic history on a loop. Over 20 seconds the galaxies move from where they
+          were at redshift <em>z</em> = 20, about 180 million years after the Big Bang and close to where their
+          matter began (its <em>Lagrangian</em> position), to where they are today (<em>z</em> = 0). They stay
+          there for 5 seconds, then run back in time. The <em>z</em> beside the ⓘ button is the redshift at
+          each moment.
+        </p>
+        <p>
+          Each galaxy moves in a straight line through two points the simulation gives: where it is today, and
+          where its halo's earliest resolved ancestor was in the merger trees, typically about 500 million years
+          after the Big Bang. Straight-line motion is the Zel'dovich approximation, which holds early on, so the
+          positions in between are approximate. The redshift follows from the linear growth of structure in the
+          simulation's cosmology.
+        </p>
+        <p>
+          The galaxies also gain stars as they go. The catalogue has only today's masses, so every dot is shrunk
+          by the same cosmic average: the share of today's stars that had formed by then, from the measured
+          history of star formation
+          (<a href="https://doi.org/10.1146/annurev-astro-081811-125615" target="_blank" rel="noopener noreferrer">Madau &amp; Dickinson 2014</a>).
+          Half had formed by <em>z</em> = 1.3, about a tenth by <em>z</em> = 3 and under one per cent by
+          <em>z</em> = 6, so the early universe looks nearly empty. Real galaxies differ from the average: the
+          most massive built up their stars earliest.
         </p>
       </section>
     </Transition>
-    <button
-      ref="button"
-      type="button"
-      class="cosmic-info-button"
-      :aria-expanded="open"
-      aria-controls="cosmic-info-panel"
-      aria-label="About the background"
-      title="About the background"
-      @click="toggle"
-    >
-      <div i-ri-information-line />
-    </button>
+    <div class="cosmic-info-bar">
+      <span v-if="cosmicWebRedshift !== null" class="cosmic-redshift" aria-hidden="true"><em>z</em> = {{ cosmicWebRedshift }}</span>
+      <button
+        ref="button"
+        type="button"
+        class="cosmic-info-button"
+        :aria-expanded="open"
+        aria-controls="cosmic-info-panel"
+        aria-label="About the background"
+        title="About the background"
+        @click="toggle"
+      >
+        <div i-ri-information-line />
+      </button>
+    </div>
   </div>
 </template>
 
@@ -103,6 +122,28 @@ onClickOutside(panel, () => close(false), { ignore: [button] })
   flex-direction: column;
   align-items: flex-end;
   gap: var(--s-2);
+}
+
+.cosmic-info-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Fixed-width digits, so the label does not jitter as the redshift counts down */
+.cosmic-redshift {
+  padding: var(--s-1) var(--s-3);
+  font-family: var(--font-mono);
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
+  background: var(--bg-raised);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--r-full);
+  box-shadow: var(--e-1);
+  opacity: 0.8;
+  pointer-events: none;
+  user-select: none;
 }
 
 .cosmic-info-button {

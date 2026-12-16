@@ -29,6 +29,8 @@ export interface CosmicWebFrame {
   pose: FlightPose
   /** Multiplies the strength while the web fades in. */
   fade: number
+  /** Multiplies every dot's radius (galaxies were smaller in the past); 1 if left out. */
+  sizeScale?: number
 }
 
 export interface CosmicWebRenderer {
@@ -415,7 +417,7 @@ export function createCosmicWebRenderer(
     gl.uniform3fv(pointUniforms.u_up, pose.up)
     gl.uniform3fv(pointUniforms.u_forward, pose.forward)
     gl.uniform2fv(pointUniforms.u_scale, scale)
-    gl.uniform1f(pointUniforms.u_pixelScale, (pointScale * focalPixels) / REFERENCE_FOCAL_PIXELS)
+    gl.uniform1f(pointUniforms.u_pixelScale, ((frame.sizeScale ?? 1) * pointScale * focalPixels) / REFERENCE_FOCAL_PIXELS)
     gl.uniform1f(pointUniforms.u_encode, light.format.encode)
     gl.uniform1f(pointUniforms.u_densityPower, densityPower)
     gl.uniform1f(pointUniforms.u_fogStart, fogStart)
