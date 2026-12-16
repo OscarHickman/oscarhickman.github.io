@@ -53,11 +53,11 @@ export const talkCategories: TalkCategory[] = [
             conference: 'FLAT Talk',
             location: 'Durham University',
             room: 'OCW017',
-            abstract: `Galaxy clustering encodes rich information about the physical processes that govern the occupation of dark matter haloes - yet despite its sensitivity to these processes, clustering is rarely used as a direct constraint on physical models of galaxy formation. A key reason for this is computational: measuring clustering statistics for the large, simulated catalogues produced by semi-analytical and empirical models is expensive, making it impractical to include clustering in parameter calibration pipelines that must explore large parameter spaces.
+            abstract: `Galaxy clustering depends on the processes that decide which dark-matter haloes host which galaxies, yet it is rarely used to test physical models of galaxy formation. The reason is cost: measuring clustering in the large catalogues that semi-analytic and empirical models produce is too slow to repeat for the many models a calibration has to try.
 
-We present a general method with which clustering can be recovered accurately from a sparsely sampled galaxy catalogue, provided a suitable correction is applied to account for the reduced sampling rate. We demonstrate this by applying this method to GALFORM, run on the P-Millennium N-body simulation.
+We show that clustering can be recovered accurately from a sparsely sampled catalogue, as long as a correction accounts for the lower sampling rate, and demonstrate this with GALFORM run on the P-Millennium simulation. The saving is large enough to use clustering when calibrating a semi-analytic model.
 
-The reduction in computational cost is sufficient to make galaxy clustering a viable statistic for use in the calibration of semi-analytical model parameters for the first time. Finally, we discuss the dependence of the required sampling rate on scale and galaxy population and outline the regime in which the sparse-sampling approximation is reliable.`,
+Finally, we show how the sampling rate needed depends on scale and on the galaxy population, and where the method can be trusted.`,
             pdf: '/talks/FLAT.pdf',
             recording: '/talks/Oscar_FLAT.mp4',
           },
